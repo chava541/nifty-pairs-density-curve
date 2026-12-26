@@ -1,5 +1,6 @@
 numpy
 pandas
+matplotlib
 tqdm
 yfinance>=0.2.50
 jupyterlab

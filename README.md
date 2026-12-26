@@ -2,34 +2,46 @@
 
 A backtest of the density curve method for pairs trading, as taught in Zerodha Varsity, on Indian stocks.
 
-**Finding:** the saved results do not show a profitable strategy. The average trade earned about 0.01% before costs, which is less than realistic trading costs.
+**Finding:** the strategy lost money on data that was not used to choose the pairs, even before trading costs.
+
+![Cumulative profit in the test period](figures/cumulative_profit.png)
 
 ## Method
 
-1. Find pairs of stocks with highly correlated returns.
-2. Compare each pair's price ratio with its 60-bar average, and convert the distance into a density between 0 and 1.
-3. Buy the ratio when the density is 0.003 to 0.025, and sell it when the density is 0.975 to 0.997.
-4. Trade about INR 100,000 in each stock.
+1. **Choose pairs** with the most correlated daily returns, using prices from December 2022 to December 2024 only.
+2. **Measure the price ratio** of each pair against its 60-day average, and convert the distance into a density between 0 and 1.
+3. **Open a trade** when the density is 0.003 to 0.025 (buy the ratio) or 0.975 to 0.997 (sell the ratio), with about INR 100,000 in each stock.
+4. **Close the trade** when the ratio returns to its average, or after 45 trading days.
+5. **Test** from January 2025 to December 2026. Orders are filled at the close one day after the signal, and each order costs 0.10%.
 
-## Saved results
+## Results
 
-| | |
+| Test period, 20 pairs | |
 |---|---|
-| Period | November 2025 to June 2026, hourly prices |
-| Pairs | 150 |
-| Trades | 10,964 |
-| Winning trades | 52.6% |
-| Profit before costs | INR 238,493 |
-| Average profit per trade | INR 22 on about INR 200,000 traded |
+| Trades | 180 |
+| Winning trades | 51.7% |
+| Average holding period | 29 trading days |
+| Profit before costs | INR -288,086 |
+| Costs | INR 72,466 |
+| Profit after costs | INR -360,552 |
+| Sharpe ratio | -1.79 |
+| Largest drawdown | INR 408,098 |
 
-Results for each pair are in [`results/pair_summary.csv`](results/pair_summary.csv).
+- 59% of trades closed because the ratio returned to its average, and earned about INR 2,900 each after costs.
+- 33% reached the time limit without returning, and lost about INR 9,500 each.
+- Only 4 of the 20 pairs made money.
 
-## Known issues
+High correlation shows that two stocks move together from day to day. It does not mean that the gap between their prices will close.
 
-- **The exit rule is reversed.** Trades should close when the ratio returns to its average, but the code closes them while it is still on the entry side. 99.8% of trades therefore lasted one bar, and the main idea was never tested.
-- **The code and the saved results differ.** The results come from an earlier run on hourly prices. The code now uses four years of daily prices and 20 pairs.
-- Pairs are chosen with the same data used to test them.
-- There are no trading costs, and trades use the same closing price as the signal.
+All trades are in [`results/trade_log.csv`](results/trade_log.csv), and results for each pair are in [`results/pair_summary.csv`](results/pair_summary.csv).
+
+## Limitations
+
+- There is only one test period of about two years.
+- 12 of the 20 pairs are between government-owned banks, so their losses are related.
+- The stock list is recent, so companies that failed or were delisted are mostly missing.
+- Short positions need futures or stock borrowing, which may not be available for every stock. Lot sizes are ignored.
+- The 0.10% cost is an assumption that covers brokerage, taxes and slippage.
 
 ## Run it
 
@@ -38,4 +50,4 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-Prices are downloaded one stock at a time from Yahoo Finance, so a full run takes a while.
+Prices are downloaded one stock at a time from Yahoo Finance, so a full run takes a while. The download always covers the latest four years, so a new run will give different results.
