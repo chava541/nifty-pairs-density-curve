@@ -1,0 +1,10 @@
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+venv/
+.env
+.DS_Store
+Thumbs.db
+
+pair_trade_logs.csv
+/pair_summary.csv
